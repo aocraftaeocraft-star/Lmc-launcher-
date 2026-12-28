@@ -1,0 +1,24 @@
+# Ye file GitHub par mod ko build karke jar banati hai.
+name: Build LMC
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.5.0'
+      - run: unzip -o "$(ls lmc-recorder*.zip | sort -V | tail -n 1)"
+      - run: gradle build
+        working-directory: lmc-recorder
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lmc-recorder-jar
+          path: lmc-recorder/build/libs/*.jar
